@@ -208,17 +208,29 @@ document.addEventListener('DOMContentLoaded', () => {
                         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
                         Tải Video (${q.name})
                     `;
+                    btn.onclick = (e) => {
+                        e.preventDefault();
+                        downloadFileWithProgress(q.url, `douyin_video_${idx + 1}.mp4`, btn);
+                    };
                     videoQualitiesContainer.appendChild(btn);
                 });
             } else {
                 downloadVideoBtn.classList.remove('hidden');
                 downloadVideoBtn.href = data.videoUrl;
+                downloadVideoBtn.onclick = (e) => {
+                    e.preventDefault();
+                    downloadFileWithProgress(data.videoUrl, 'douyin_video.mp4', downloadVideoBtn);
+                };
                 videoQualitiesContainer.classList.add('hidden');
             }
             
             if (data.musicUrl) {
                 downloadAudioBtn.href = data.musicUrl;
                 downloadAudioBtn.style.display = 'inline-flex';
+                downloadAudioBtn.onclick = (e) => {
+                    e.preventDefault();
+                    downloadFileWithProgress(data.musicUrl, 'douyin_audio.mp3', downloadAudioBtn);
+                };
             } else {
                 downloadAudioBtn.style.display = 'none';
             }
@@ -246,6 +258,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
                     Tải Ảnh ${index + 1}
                 `;
+                dlBtn.onclick = (e) => {
+                    e.preventDefault();
+                    downloadFileWithProgress(imgUrl, `douyin_image_${index + 1}.jpg`, dlBtn);
+                };
                 
                 card.appendChild(img);
                 card.appendChild(dlBtn);
@@ -297,4 +313,88 @@ document.addEventListener('DOMContentLoaded', () => {
             document.body.removeChild(textArea);
         }
     });
+
+    // Helper to download files with progress percentage display on the button itself
+    async function downloadFileWithProgress(url, filename, buttonElement) {
+        const originalText = buttonElement.innerHTML;
+        buttonElement.disabled = true;
+        buttonElement.style.pointerEvents = 'none';
+
+        try {
+            buttonElement.innerHTML = `
+                <svg class="spinner-inline" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="animation: spin 0.8s linear infinite; margin-right: 8px; display: inline-block; vertical-align: middle;"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                Đang kết nối...
+            `;
+
+            const response = await fetch(url);
+            if (!response.ok) throw new Error('Không thể kết nối tải tệp');
+
+            const contentLength = response.headers.get('content-length');
+            
+            if (!contentLength) {
+                buttonElement.innerHTML = 'Đang tải...';
+                const blob = await response.blob();
+                triggerBlobDownload(blob, filename);
+                buttonElement.innerHTML = originalText;
+                buttonElement.disabled = false;
+                buttonElement.style.pointerEvents = 'auto';
+                return;
+            }
+
+            const total = parseInt(contentLength, 10);
+            let loaded = 0;
+
+            const reader = response.body.getReader();
+            const chunks = [];
+
+            while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+
+                chunks.push(value);
+                loaded += value.length;
+                
+                const percent = Math.round((loaded / total) * 100);
+                buttonElement.innerHTML = `
+                    <svg class="spinner-inline" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="animation: spin 0.8s linear infinite; margin-right: 8px; display: inline-block; vertical-align: middle;"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                    Tải: ${percent}%
+                `;
+            }
+
+            const allChunks = new Uint8Array(loaded);
+            let position = 0;
+            for (const chunk of chunks) {
+                allChunks.set(chunk, position);
+                position += chunk.length;
+            }
+
+            const blob = new Blob([allChunks], { type: response.headers.get('content-type') || 'video/mp4' });
+            triggerBlobDownload(blob, filename);
+
+            buttonElement.innerHTML = 'Hoàn thành!';
+            setTimeout(() => {
+                buttonElement.innerHTML = originalText;
+                buttonElement.disabled = false;
+                buttonElement.style.pointerEvents = 'auto';
+            }, 2000);
+
+        } catch (error) {
+            console.error('Download error:', error);
+            alert('Lỗi tải file: ' + error.message);
+            buttonElement.innerHTML = originalText;
+            buttonElement.disabled = false;
+            buttonElement.style.pointerEvents = 'auto';
+        }
+    }
+
+    function triggerBlobDownload(blob, filename) {
+        const blobUrl = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = blobUrl;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(blobUrl);
+    }
 });

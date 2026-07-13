@@ -75,6 +75,11 @@ router.get('/video-proxy', async (req, res) => {
     res.setHeader('Content-Type', response.headers.get('content-type') || 'video/mp4');
     res.setHeader('Content-Disposition', 'attachment; filename="douyin_no_watermark.mp4"');
     
+    const contentLength = response.headers.get('content-length');
+    if (contentLength) {
+      res.setHeader('Content-Length', contentLength);
+    }
+    
     const nodeReadable = Readable.fromWeb(response.body);
     nodeReadable.pipe(res);
   } catch (error) {
@@ -104,6 +109,11 @@ router.get('/image-proxy', async (req, res) => {
 
     res.setHeader('Content-Type', response.headers.get('content-type') || 'image/jpeg');
     res.setHeader('Content-Disposition', 'attachment; filename="douyin_image.jpg"');
+    
+    const contentLength = response.headers.get('content-length');
+    if (contentLength) {
+      res.setHeader('Content-Length', contentLength);
+    }
 
     const nodeReadable = Readable.fromWeb(response.body);
     nodeReadable.pipe(res);
