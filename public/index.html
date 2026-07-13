@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Công cụ tải video Douyin không logo, tải ảnh slide Douyin trực tuyến miễn phí. Thiết kế tối giản, tốc độ cao, không quảng cáo.">
+    <title>Lwent - Tải Video Douyin Không Logo</title>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <span class="logo">Lwent</span>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="hero-section">
+                <h1>Lwent</h1>
+                <p class="subtitle">Dán liên kết video hoặc hình ảnh Douyin để tải về không chứa logo</p>
+            </div>
+
+            <!-- Downloader Form -->
+            <div class="downloader-card">
+                <form id="download-form" class="download-form">
+                    <div class="input-wrapper">
+                        <input 
+                            type="text" 
+                            id="video-url" 
+                            placeholder="Dán link Douyin vào đây (ví dụ: https://v.douyin.com/...)" 
+                            autocomplete="off"
+                            required
+                        >
+                        <button type="button" id="paste-btn" class="paste-btn" aria-label="Dán">
+                            Dán
+                        </button>
+                        <button type="button" id="clear-btn" class="clear-btn" aria-label="Xóa">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                        </button>
+                    </div>
+                    <button type="submit" id="submit-btn" class="btn-primary">
+                        <span>Tải về</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Loader State -->
+            <div id="loader" class="loader-container hidden">
+                <div class="spinner"></div>
+                <p id="loader-text">Đang phân tích liên kết...</p>
+            </div>
+
+            <!-- Error Message -->
+            <div id="error-message" class="error-container hidden">
+                <div class="error-icon">!</div>
+                <p id="error-text">Đã xảy ra lỗi. Vui lòng kiểm tra lại liên kết.</p>
+            </div>
+
+            <!-- Result Section -->
+            <div id="result-section" class="result-container hidden">
+                <div class="author-info">
+                    <img id="author-avatar" src="" alt="Avatar" class="avatar">
+                    <span id="author-name" class="author-name">Tên tác giả</span>
+                </div>
+                
+                <h2 id="video-title" class="video-title">Tiêu đề video sẽ xuất hiện ở đây</h2>
+
+                <!-- Video Result -->
+                <div id="video-result-wrapper" class="result-wrapper">
+                    <div class="player-container">
+                        <video id="video-player" controls preload="metadata" playsinline></video>
+                    </div>
+                    <div class="action-buttons">
+                        <a id="download-video-btn" href="" download class="btn-primary flex-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                            Tải Video Không Logo
+                        </a>
+                        <div id="video-qualities-container" class="qualities-container"></div>
+                        <div class="secondary-actions">
+                            <a id="download-audio-btn" href="" download class="btn-secondary flex-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+                                Tải Nhạc Nền
+                            </a>
+                            <button id="copy-link-btn" class="btn-secondary flex-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                                <span id="copy-text">Sao chép Link</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slide/Image Result -->
+                <div id="image-result-wrapper" class="result-wrapper hidden">
+                    <p class="slide-count">Danh sách ảnh (<span id="image-count">0</span> ảnh)</p>
+                    <div id="image-grid" class="image-grid">
+                        <!-- Images will be inserted here dynamically -->
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>Thiết kế tối giản • Không quảng cáo • Miễn phí</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

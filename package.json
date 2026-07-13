@@ -1,0 +1,31 @@
+{
+  "name": "douyin",
+  "version": "1.0.0",
+  "description": "",
+  "main": "main.js",
+  "bin": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "node app.js",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build": "npx pkg . --targets node18-win-x64 --output lwent.exe",
+    "package-app": "npx electron-packager . Lwent --platform=win32 --arch=x64 --overwrite --out=dist"
+  },
+  "pkg": {
+    "assets": [
+      "public/**/*"
+    ]
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "btch-downloader": "^6.0.37",
+    "express": "^5.2.1"
+  },
+  "devDependencies": {
+    "electron": "^43.1.0",
+    "electron-packager": "^17.1.2"
+  }
+}
